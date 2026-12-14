@@ -20,6 +20,7 @@ source returns ("OpenFreeMap, OpenMapTiles, OpenStreetMap") wherever you display
 This project is not affiliated with Google. The colors are chosen to look familiar and do not
 use any Google data, tiles or style files.
 
-The images docs/compare/*-google-light.jpg are screenshots of Google Maps (Map data (c) Google).
+The images docs/compare/*-google-*.jpg are screenshots of Google Maps (Map data (c) Google). The light ones
+come from Google's web embed and the dark ones from the Google Maps Android app.
 They are copyright Google, are included only to compare the two looks, and are not covered by
 this repository's license. Remove them if you reuse this repository elsewhere.

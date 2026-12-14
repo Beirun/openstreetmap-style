@@ -25,7 +25,6 @@ The tiles, fonts and icons come from OpenFreeMap's servers, so the style works a
 ## Comparison
 
 The same view in three basemaps. "Default" is CARTO's free Positron and Dark Matter, which need no API key.
-There is no dark Google Maps shot.
 
 ### Light
 
@@ -36,10 +35,15 @@ There is no dark Google Maps shot.
 
 ### Dark
 
-| Default (CARTO Dark Matter) | openstreetmap-style |
-| --- | --- |
-| ![London, default dark](docs/compare/london-default-dark.jpg) | ![London, openstreetmap-style dark](docs/compare/london-roadmap-dark.jpg) |
-| ![New York, default dark](docs/compare/new-york-default-dark.jpg) | ![New York, openstreetmap-style dark](docs/compare/new-york-roadmap-dark.jpg) |
+| Default (CARTO Dark Matter) | openstreetmap-style | Google Maps (Android app) |
+| --- | --- | --- |
+| ![London, default dark](docs/compare/london-default-dark.jpg) | ![London, openstreetmap-style dark](docs/compare/london-roadmap-dark.jpg) | ![London, Google Maps dark](docs/compare/london-google-dark.jpg) |
+| ![New York, default dark](docs/compare/new-york-default-dark.jpg) | ![New York, openstreetmap-style dark](docs/compare/new-york-roadmap-dark.jpg) | ![New York, Google Maps dark](docs/compare/new-york-google-dark.jpg) |
+
+Google Maps on the web has no dark theme, so the dark Google shots come from the Google Maps app on an Android
+phone set to dark mode. They are not pixel-matched to the other two columns: the phone screen is smaller, so the
+shots show a slightly different area at a larger text size, and they still include the app's search bar, filter
+chips and buttons. The status bar was cropped off and the account photo in the search bar was painted over.
 
 What the shots show:
 
@@ -53,7 +57,7 @@ What the shots show:
 - Google labels fewer places and uses larger, rounder icons. This style labels more bus and rail stops, which
   makes dense areas such as central London look busier.
 
-All shots are 1280 by 577 at the same center. MapLibre zoom 14 matches Google's `z=15`, because MapLibre's
+The default and openstreetmap-style shots, and the light Google shots, are 1280 by 577 at the same center. MapLibre zoom 14 matches Google's `z=15`, because MapLibre's
 tiles are twice as large. To retake the MapLibre shots, serve the repo and open
 `preview/shot.html?style=default|roadmap&theme=light|dark&place=london|new-york`. The Google shots are screenshots
 of Google's map embed at `z=15`.
@@ -92,5 +96,5 @@ Building footprints fade in between zoom 15 and 17.5, so mid-zoom city views sta
 The scripts and preview are MIT. The style files are derived from OpenFreeMap's Bright style, whose design is
 CC BY 4.0. See `NOTICE` for the credits you need to keep.
 
-The two `docs/compare/*-google-light.jpg` images are screenshots of Google Maps, copyright Google, with Google's
+The four `docs/compare/*-google-*.jpg` images are screenshots of Google Maps, copyright Google, with Google's
 attribution left in the frame. They are here for comparison only and are not covered by this repository's license.
