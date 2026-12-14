@@ -1,4 +1,4 @@
-# roadmap-style
+# openstreetmap-style
 
 A MapLibre style that looks like a classic road map: pale land, green parks, light blue water,
 white streets and soft yellow highways. It comes in light and dark. It is built from
@@ -16,7 +16,7 @@ Any MapLibre GL JS map can load the files by URL:
 ```js
 const map = new maplibregl.Map({
   container: "map",
-  style: "https://raw.githubusercontent.com/Beirun/roadmap-style/main/styles/roadmap-light.json",
+  style: "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/styles/roadmap-light.json",
 });
 ```
 
@@ -24,8 +24,8 @@ With [mapcn-dioxus](https://github.com/Beirun/mapcn-dioxus), pass both URLs and 
 
 ```rust
 Map {
-    light_style: "https://raw.githubusercontent.com/Beirun/roadmap-style/main/styles/roadmap-light.json",
-    dark_style: "https://raw.githubusercontent.com/Beirun/roadmap-style/main/styles/roadmap-dark.json",
+    light_style: "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/styles/roadmap-light.json",
+    dark_style: "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/styles/roadmap-dark.json",
 }
 ```
 

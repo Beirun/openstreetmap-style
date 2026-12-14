@@ -1,5 +1,5 @@
 {
-  "name": "roadmap-style",
+  "name": "openstreetmap-style",
   "version": "0.1.0",
   "description": "A Google Maps-like MapLibre style, built from OpenFreeMap's Bright style.",
   "type": "module",
