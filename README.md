@@ -20,16 +20,43 @@ const map = new maplibregl.Map({
 });
 ```
 
-With [mapcn-dioxus](https://github.com/Beirun/mapcn-dioxus), pass both URLs and the map switches with the page theme:
-
-```rust
-Map {
-    light_style: "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/styles/roadmap-light.json",
-    dark_style: "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/styles/roadmap-dark.json",
-}
-```
-
 The tiles, fonts and icons come from OpenFreeMap's servers, so the style works as long as those are reachable.
+
+## Comparison
+
+The same view in three basemaps. "Default" is CARTO's free Positron and Dark Matter, which need no API key.
+There is no dark Google Maps shot.
+
+### Light
+
+| Default (CARTO Positron) | openstreetmap-style | Google Maps |
+| --- | --- | --- |
+| ![London, default](docs/compare/london-default-light.jpg) | ![London, openstreetmap-style](docs/compare/london-roadmap-light.jpg) | ![London, Google Maps](docs/compare/london-google-light.jpg) |
+| ![New York, default](docs/compare/new-york-default-light.jpg) | ![New York, openstreetmap-style](docs/compare/new-york-roadmap-light.jpg) | ![New York, Google Maps](docs/compare/new-york-google-light.jpg) |
+
+### Dark
+
+| Default (CARTO Dark Matter) | openstreetmap-style |
+| --- | --- |
+| ![London, default dark](docs/compare/london-default-dark.jpg) | ![London, openstreetmap-style dark](docs/compare/london-roadmap-dark.jpg) |
+| ![New York, default dark](docs/compare/new-york-default-dark.jpg) | ![New York, openstreetmap-style dark](docs/compare/new-york-roadmap-dark.jpg) |
+
+What the shots show:
+
+- The default is monochrome. Parks and water are barely tinted, and there are no icons, so it recedes behind
+  markers. This style adds color, transit and place icons, and shields, so it carries more information and
+  competes with markers more.
+- Against Google Maps the layout of the map is close: pale land, green parks, blue water, white streets.
+  Google's water is a stronger cyan and its parks a stronger green than here.
+- Google tints busy commercial areas a warm peach and draws major roads in blue-grey. This style has no area
+  tint, and it keeps the older convention of yellow major roads.
+- Google labels fewer places and uses larger, rounder icons. This style labels more bus and rail stops, which
+  makes dense areas such as central London look busier.
+
+All shots are 1280 by 577 at the same center. MapLibre zoom 14 matches Google's `z=15`, because MapLibre's
+tiles are twice as large. To retake the MapLibre shots, serve the repo and open
+`preview/shot.html?style=default|roadmap&theme=light|dark&place=london|new-york`. The Google shots are screenshots
+of Google's map embed at `z=15`.
 
 ## Preview
 
@@ -64,3 +91,6 @@ Building footprints fade in between zoom 15 and 17.5, so mid-zoom city views sta
 
 The scripts and preview are MIT. The style files are derived from OpenFreeMap's Bright style, whose design is
 CC BY 4.0. See `NOTICE` for the credits you need to keep.
+
+The two `docs/compare/*-google-light.jpg` images are screenshots of Google Maps, copyright Google, with Google's
+attribution left in the frame. They are here for comparison only and are not covered by this repository's license.

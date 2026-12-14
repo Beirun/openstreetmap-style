@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roadmap style screenshot</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+  <style>
+    html, body, #map { margin: 0; height: 100%; }
+    .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left { display: none; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script>
+    // A bare, full-window map for screenshots. Query: ?style=default|roadmap&theme=light|dark&place=london|new-york
+    const STYLES = {
+      default: {
+        light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+        dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+      },
+      roadmap: { light: "../styles/roadmap-light.json", dark: "../styles/roadmap-dark.json" },
+    };
+    // MapLibre zoom is one less than the "z" in a Google Maps URL, because its tiles are 512 px.
+    const PLACES = { london: [-0.1246, 51.5007, 14], "new-york": [-73.9857, 40.7484, 14] };
+    const q = new URLSearchParams(location.search);
+    const [lng, lat, zoom] = PLACES[q.get("place")] ?? PLACES.london;
+    const map = new maplibregl.Map({
+      container: "map",
+      style: STYLES[q.get("style")]?.[q.get("theme")] ?? STYLES.roadmap.light,
+      center: [lng, lat],
+      zoom,
+      attributionControl: { compact: true },
+    });
+    map.on("idle", () => { document.title = "READY"; });
+  </script>
+</body>
+</html>
