@@ -1,13 +1,15 @@
 # openstreetmap-style
 
-A MapLibre style that looks like a classic road map: pale land, green parks, light blue water,
-white streets and soft yellow highways. It comes in light and dark. It is built from
-[OpenFreeMap](https://openfreemap.org)'s Bright style by changing colors only, so it needs no API key.
+A MapLibre style modeled on Google Maps, in light and dark. The colors were measured from screenshots of Google
+Maps at the same views (see the comparison below). The style is built from
+[OpenFreeMap](https://openfreemap.org)'s Bright style, so it needs no API key. Besides recoloring, the build
+thins side streets, widens main roads, hides bus stops and footpaths until you zoom in, sets labels in upright
+type, and redraws the map pins as filled colored circles with white glyphs.
 
-Light and dark files:
+Files:
 
-- `styles/roadmap-light.json`
-- `styles/roadmap-dark.json`
+- `styles/roadmap-light.json` and `styles/roadmap-dark.json`: the styles.
+- `sprites/roadmap-{light,dark}{,@2x}.{png,json}`: the pin and station icons the styles load.
 
 ## Use it
 
@@ -20,7 +22,8 @@ const map = new maplibregl.Map({
 });
 ```
 
-The tiles, fonts and icons come from OpenFreeMap's servers, so the style works as long as those are reachable.
+The tiles and fonts come from OpenFreeMap's servers. The icons come from this repository's `sprites/` folder,
+through the same `raw.githubusercontent.com` host, so the style works as long as both are reachable.
 
 ## Comparison
 
@@ -45,22 +48,41 @@ phone set to dark mode. They are not pixel-matched to the other two columns: the
 shots show a slightly different area at a larger text size, and they still include the app's search bar, filter
 chips and buttons. The status bar was cropped off and the account photo in the search bar was painted over.
 
-What the shots show:
+### What matches
 
-- The default is monochrome. Parks and water are barely tinted, and there are no icons, so it recedes behind
-  markers. This style adds color, transit and place icons, and shields, so it carries more information and
-  competes with markers more.
-- Against Google Maps the layout of the map is close: pale land, green parks, blue water, white streets.
-  Google's water is a stronger cyan and its parks a stronger green than here.
-- Google tints busy commercial areas a warm peach and draws major roads in blue-grey. This style has no area
-  tint, and it keeps the older convention of yellow major roads.
-- Google labels fewer places and uses larger, rounder icons. This style labels more bus and rail stops, which
-  makes dense areas such as central London look busier.
+These values were read from the Google shots above and set in `src/palettes.mjs`.
 
-The default and openstreetmap-style shots, and the light Google shots, are 1280 by 577 at the same center. MapLibre zoom 14 matches Google's `z=15`, because MapLibre's
-tiles are twice as large. To retake the MapLibre shots, serve the repo and open
-`preview/shot.html?style=default|roadmap&theme=light|dark&place=london|new-york`. The Google shots are screenshots
-of Google's map embed at `z=15`.
+| | Light | Dark |
+| --- | --- | --- |
+| Land | `#f5f3f4` | `#1e2a3e` |
+| Water | `#8fdaed` | `#02122a` |
+| Parks | `#c5f1d8` | `#264a54` |
+| Main roads | `#d8dfe6` | `#4a5a72` |
+| Highways | `#8da5c3` | `#5a6d8d` |
+| Side streets | white with a `#dbdbe1` edge | `#2a364e` |
+| Hospital areas | `#fbeae6` | `#3c3e57` |
+
+The pin colors follow Google's categories: purple for attractions, pink for hotels, orange for food, blue for
+shops and transit, green for parks, red for medical, grey-blue for places of worship. Stations are small
+red-and-blue roundels, and park names are plain green text. Side streets are hairlines and main roads are wide,
+as in Google.
+
+### What still differs
+
+- Google tints whole commercial districts a cream color. That comes from its own data. Here the tint only
+  appears on the retail and commercial areas that OpenStreetMap has mapped, so it looks much weaker.
+- Google shows Big Ben, the London Eye and similar landmarks as pins. Which places get a pin here depends on
+  OpenStreetMap's data and a per-category ranking in `src/poi.mjs`, so the set differs.
+- Google shortens street names ("W 37th St") and sets labels in Roboto. Labels here use OpenStreetMap's full
+  names in Noto Sans. I looked for a hosted Roboto glyph set and found none that works: the OpenMapTiles font
+  server returns the same 2.7 KB reply for every Roboto glyph range, including Chinese and Arabic.
+- The pin glyphs are the Maki icons from OpenFreeMap's sprite, not Google's drawings.
+- The dark Google shots are scaled and cropped differently, as noted above.
+
+The default and openstreetmap-style shots, and the light Google shots, are 1280 by 577 at the same center.
+MapLibre zoom 14 matches Google's `z=15`, because MapLibre's tiles are twice as large. To retake the MapLibre
+shots, serve the repo and open `preview/shot.html?style=default|roadmap&theme=light|dark&place=london|new-york`
+(or `&lng=..&lat=..&z=..` for any view). The Google shots are screenshots of Google's map embed at `z=15`.
 
 ## Preview
 
@@ -70,31 +92,46 @@ python3 -m http.server 8000
 
 Open http://localhost:8000/preview/. The page has Light and Dark buttons and a few places to fly to.
 MapLibre reports any invalid layer in the status line, so the page also works as a quick check after a build.
+On `localhost` the preview loads the sprites from your working copy, so you can check a local build before you
+push it. Other hosts use the sprite URL written in the style.
 
-## Change the colors
+## Change the style
 
-Colors live in `src/palettes.mjs`, one object per theme. Edit a value, then rebuild:
+The build needs Node 18 or newer and [ImageMagick](https://imagemagick.org) (`magick` on your PATH), which it
+uses to redraw the sprite icons.
 
 ```sh
 npm run build
 ```
 
-`src/build.mjs` assigns each upstream layer to a color by its id. When a layer has a color but no rule, the
-build lists it, which is how a new layer in the upstream style gets noticed. `npm run update-upstream`
-refetches the Bright style into `upstream/bright.json`. Run it, rebuild, and check the preview.
+- Colors live in `src/palettes.mjs`, one object per theme, including the pin colors.
+- `src/build.mjs` assigns each upstream layer to a color by its id and makes the structural changes: road
+  widths, which labels show at which zoom, label fonts, and POI filters. When a layer has a color but no rule,
+  the build lists it, which is how a new layer in the upstream style gets noticed.
+- `src/poi.mjs` holds the POI categories and the rank limits that decide which places get a pin at each zoom.
+  The `rank` value in the tiles only orders features within one tile, so each category has its own limit.
+- `src/sprite.mjs` turns the upstream icons into the filled-circle pins and the station roundel.
+- `npm run update-upstream` refetches the Bright style into `upstream/bright.json`. The sprite sheets in
+  `upstream/sprite/` are a snapshot of OpenFreeMap's. Run the update, rebuild, and check the preview.
+
+The built styles point at `https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/sprites`. To host the
+sprites elsewhere, build with `SPRITE_BASE=https://your.host/sprites npm run build`.
 
 Building footprints fade in between zoom 15 and 17.5, so mid-zoom city views stay light.
 
 ## Limits
 
-- This is an approximation. It uses OpenStreetMap data, so places, labels and POI icons differ from Google's.
-- Highway shields keep the upstream's white boxes, which look bright on the dark theme.
+- This is an approximation. It uses OpenStreetMap data, so places, labels and POIs differ from Google's, as
+  listed above.
+- Highway shields keep the upstream's white boxes, which look bright on the dark theme. They only appear from
+  zoom 16.
+- Icons that the upstream sprite does not have (offices, bollards and a few more) are left off the map.
 - 3D buildings, traffic and satellite are not part of the style.
 
 ## License
 
-The scripts and preview are MIT. The style files are derived from OpenFreeMap's Bright style, whose design is
-CC BY 4.0. See `NOTICE` for the credits you need to keep.
+The scripts and preview are MIT. The style and sprite files are derived from OpenFreeMap's Bright style, whose
+design is CC BY 4.0. See `NOTICE` for the credits you need to keep.
 
 The four `docs/compare/*-google-*.jpg` images are screenshots of Google Maps, copyright Google, with Google's
 attribution left in the frame. They are here for comparison only and are not covered by this repository's license.

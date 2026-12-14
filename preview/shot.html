@@ -13,26 +13,44 @@
 <body>
   <div id="map"></div>
   <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-  <script>
+  <script type="module">
     // A bare, full-window map for screenshots. Query: ?style=default|roadmap&theme=light|dark&place=london|new-york
     const STYLES = {
       default: {
         light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
         dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
       },
-      roadmap: { light: "../styles/roadmap-light.json", dark: "../styles/roadmap-dark.json" },
+      roadmap: { light: `../styles/roadmap-light.json?t=${Date.now()}`, dark: `../styles/roadmap-dark.json?t=${Date.now()}` },
     };
     // MapLibre zoom is one less than the "z" in a Google Maps URL, because its tiles are 512 px.
     const PLACES = { london: [-0.1246, 51.5007, 14], "new-york": [-73.9857, 40.7484, 14] };
     const q = new URLSearchParams(location.search);
-    const [lng, lat, zoom] = PLACES[q.get("place")] ?? PLACES.london;
+    let [lng, lat, zoom] = PLACES[q.get("place")] ?? PLACES.london;
+    // Any view: ?lng=..&lat=..&z=..
+    if (q.has("z")) [lng, lat, zoom] = [+q.get("lng"), +q.get("lat"), +q.get("z")];
+    // The committed styles point at the repository's raw GitHub URLs for their sprites. On localhost,
+    // load the sprites from this server instead, so a local build can be checked before it is pushed.
+    const RAW = "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/";
+    async function loadStyle(url) {
+      if (typeof url !== "string" || !url.includes("roadmap-")) return url;
+      const style = await (await fetch(url)).json();
+      if (["localhost", "127.0.0.1"].includes(location.hostname) && typeof style.sprite === "string") {
+        style.sprite = style.sprite.replace(RAW, location.origin + "/");
+      }
+      return style;
+    }
     const map = new maplibregl.Map({
       container: "map",
-      style: STYLES[q.get("style")]?.[q.get("theme")] ?? STYLES.roadmap.light,
+      style: await loadStyle(STYLES[q.get("style")]?.[q.get("theme")] ?? STYLES.roadmap.light),
       center: [lng, lat],
       zoom,
       attributionControl: { compact: true },
     });
+    window.map = map; // for inspecting features from the console
+    window.__errors = [];
+    map.on("error", (e) => window.__errors.push(String(e.error?.message ?? e.error ?? e)));
+    window.__missing = new Set();
+    map.on("styleimagemissing", (e) => window.__missing.add(e.id)); // icon names the sprite lacks
     map.on("idle", () => { document.title = "READY"; });
   </script>
 </body>

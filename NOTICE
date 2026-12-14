@@ -3,6 +3,10 @@ The files in styles/ are derived from the Bright style served by OpenFreeMap
 upstream/bright.json. Only colors are changed; layer structure, filters, sprites and
 fonts are the upstream's.
 
+The files in sprites/ are redrawn from OpenFreeMap's sprite sheet (upstream/sprite/): the glyph shapes
+are the originals, set white on colored circles, and the station roundel is drawn from scratch. Every
+other icon in the sheet is copied unchanged.
+
 Upstream credits and licenses:
 
 - OpenFreeMap styles (https://github.com/hyperknot/openfreemap-styles), MIT.

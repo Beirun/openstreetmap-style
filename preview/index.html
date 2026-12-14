@@ -30,7 +30,7 @@
   <div id="map"></div>
 
   <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
-  <script>
+  <script type="module">
     const THEMES = { Light: "../styles/roadmap-light.json", Dark: "../styles/roadmap-dark.json" };
     const PLACES = {
       "New York": [-73.9857, 40.7484, 14.5],
@@ -45,8 +45,19 @@
     const place = PLACES[params.get("place")] ? params.get("place") : "New York";
     const [lng, lat, zoom] = PLACES[place];
 
+    // The committed styles point at the repository's raw GitHub URLs for their sprites. On localhost,
+    // load the sprites from this server instead, so a local build can be checked before it is pushed.
+    const RAW = "https://raw.githubusercontent.com/Beirun/openstreetmap-style/main/";
+    async function loadStyle(url) {
+      const style = await (await fetch(url + "?t=" + Date.now())).json();
+      if (["localhost", "127.0.0.1"].includes(location.hostname) && typeof style.sprite === "string") {
+        style.sprite = style.sprite.replace(RAW, location.origin + "/");
+      }
+      return style;
+    }
+
     const map = new maplibregl.Map({
-      container: "map", style: THEMES[theme], center: [lng, lat], zoom, attributionControl: { compact: true },
+      container: "map", style: await loadStyle(THEMES[theme]), center: [lng, lat], zoom, attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
 
@@ -64,7 +75,7 @@
         return b;
       }));
     }
-    chips(document.getElementById("themes"), Object.keys(THEMES), theme, (n) => map.setStyle(THEMES[n]));
+    chips(document.getElementById("themes"), Object.keys(THEMES), theme, async (n) => map.setStyle(await loadStyle(THEMES[n])));
     chips(document.getElementById("places"), Object.keys(PLACES), place, (n) => {
       const [x, y, z] = PLACES[n]; map.flyTo({ center: [x, y], zoom: z, duration: 800 });
     });
