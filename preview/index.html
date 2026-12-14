@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roadmap style preview</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+  <style>
+    :root { --bg: #fff; --fg: #202124; --border: #dadce0; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #202124; --fg: #e8eaed; --border: #3c4043; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    header strong { margin-right: 8px; }
+    button { font: inherit; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); cursor: pointer; }
+    button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+    .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+    #map { position: absolute; inset: 49px 0 0 0; }
+    #status { margin-left: auto; opacity: 0.7; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Roadmap style</strong>
+    <span id="themes"></span>
+    <span class="sep"></span>
+    <span id="places"></span>
+    <span id="status"></span>
+  </header>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script>
+    const THEMES = { Light: "../styles/roadmap-light.json", Dark: "../styles/roadmap-dark.json" };
+    const PLACES = {
+      "New York": [-73.9857, 40.7484, 14.5],
+      "London": [-0.1246, 51.5007, 14.5],
+      "Tokyo": [139.7671, 35.6812, 14.5],
+      "Cape Town": [18.4241, -33.9249, 12.5],
+      "Los Angeles": [-118.2437, 34.0522, 10.5],
+      "World": [10, 25, 1.8],
+    };
+    const params = new URLSearchParams(location.search);
+    let theme = params.get("theme") === "dark" ? "Dark" : "Light";
+    const place = PLACES[params.get("place")] ? params.get("place") : "New York";
+    const [lng, lat, zoom] = PLACES[place];
+
+    const map = new maplibregl.Map({
+      container: "map", style: THEMES[theme], center: [lng, lat], zoom, attributionControl: { compact: true },
+    });
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+
+    // A style problem shows up here, so the page doubles as a validity check.
+    const status = document.getElementById("status");
+    const errors = [];
+    map.on("error", (e) => { errors.push(e.error?.message ?? String(e)); status.textContent = `${errors.length} error(s): ${errors[0]}`; console.error(e.error); });
+    map.on("idle", () => { if (!errors.length) status.textContent = "style loaded, no errors"; document.title = errors.length ? "ERRORS" : "OK"; });
+
+    function chips(el, names, active, onPick) {
+      el.replaceChildren(...names.map((n) => {
+        const b = document.createElement("button");
+        b.textContent = n; b.setAttribute("aria-pressed", String(n === active));
+        b.onclick = () => { onPick(n); chips(el, names, n, onPick); };
+        return b;
+      }));
+    }
+    chips(document.getElementById("themes"), Object.keys(THEMES), theme, (n) => map.setStyle(THEMES[n]));
+    chips(document.getElementById("places"), Object.keys(PLACES), place, (n) => {
+      const [x, y, z] = PLACES[n]; map.flyTo({ center: [x, y], zoom: z, duration: 800 });
+    });
+  </script>
+</body>
+</html>

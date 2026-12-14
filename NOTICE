@@ -1,0 +1,21 @@
+The files in styles/ are derived from the Bright style served by OpenFreeMap
+(https://tiles.openfreemap.org/styles/bright). A snapshot of that style is kept in
+upstream/bright.json. Only colors are changed; layer structure, filters, sprites and
+fonts are the upstream's.
+
+Upstream credits and licenses:
+
+- OpenFreeMap styles (https://github.com/hyperknot/openfreemap-styles), MIT.
+- OSM Bright GL Style (https://github.com/openmaptiles/osm-bright-gl-style), derived from
+  Mapbox Open Styles. Code under the BSD 3-Clause License, design under CC BY 4.0.
+- OpenMapTiles schema (https://github.com/openmaptiles/openmaptiles). Code under the
+  BSD 3-Clause License, design under CC BY 4.0.
+- Map data from OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL.
+- Natural Earth data, public domain.
+- Maki icons, CC0 1.0. Noto Sans fonts, SIL Open Font License 1.1.
+
+Because the design is CC BY 4.0, keep this notice and show the attribution that the tile
+source returns ("OpenFreeMap, OpenMapTiles, OpenStreetMap") wherever you display a map.
+
+This project is not affiliated with Google. The colors are chosen to look familiar and do not
+use any Google data, tiles or style files.
